@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "TodoWrite",
+      "Bash(npm install:*)",
+      "Bash(npm ci:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(node:*)",
+      "Bash(npx vitest:*)",
+      "Bash(npx jest:*)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(pytest:*)",
+      "Bash(mvn:*)",
+      "Bash(mvnw:*)",
+      "Bash(mvnw.cmd:*)",
+      "Bash(./mvnw:*)",
+      "Bash(./mvnw.cmd:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(rm:*)",
+      "Bash(del:*)",
+      "WebFetch",
+      "WebSearch",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(opencode.json)",
+      "Write(opencode.json)",
+      "Edit(.git/**)",
+      "Write(.git/**)"
+    ]
+  }
+}
