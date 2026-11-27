@@ -15,9 +15,11 @@ export default function RiesgoFaltar({ riesgo }: { riesgo: RiesgoDeFaltar }) {
             Pierdes <b>{formatearMoneda(riesgo.plata)}</b>
           </li>
         )}
-        <li>
-          Tu racha <b>{`${riesgo.rachaPerdida} → 0`}</b>
-        </li>
+        {riesgo.rachaPerdida > 0 && (
+          <li>
+            Tu racha <b>{`${riesgo.rachaPerdida} → 0`}</b>
+          </li>
+        )}
         {riesgo.nuevoCosto !== null && (
           <li>
             Cada clase pasa a <b>{formatearMoneda(riesgo.nuevoCosto)}</b>

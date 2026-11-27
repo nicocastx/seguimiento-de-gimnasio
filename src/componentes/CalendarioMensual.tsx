@@ -136,7 +136,9 @@ export default function CalendarioMensual({ clases, membresia, hoy, onCambiarEst
 
               const estado = estadoCalendario(clase, hoy);
               const puedeMarcar = fecha <= hoy;
-              const etiqueta = `Clase del ${formatearFechaCorta(fecha)}: ${ETIQUETAS[estado]}`;
+              const etiqueta = `Clase del ${formatearFechaCorta(fecha)}: ${ETIQUETAS[estado]}${
+                esHoy ? ' (hoy)' : ''
+              }`;
 
               return (
                 <button

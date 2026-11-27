@@ -100,6 +100,9 @@ describe('calendario mensual', () => {
 
     expect(celda('2026-11-12').className).toContain('calendario-hoy');
 
+    expect(celda('2026-11-12').getAttribute('aria-label')).toMatch(/\(hoy\)$/);
+    expect(celda('2026-11-09').getAttribute('aria-label')).not.toContain('(hoy)');
+
     const leyenda = document.querySelector('.calendario-leyenda') as HTMLElement;
     expect(leyenda.getAttribute('aria-label')).toBe('Leyenda del calendario');
     expect(leyenda.textContent).toContain('Asistida');

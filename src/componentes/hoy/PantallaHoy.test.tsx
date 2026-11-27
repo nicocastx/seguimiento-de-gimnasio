@@ -57,6 +57,15 @@ describe('PantallaHoy', () => {
     expect(onCambiarEstado).toHaveBeenCalledWith('2026-11-09', 'faltada');
   });
 
+  it('toca con racha 0: la tarjeta de riesgo no muestra la fila de racha', () => {
+    montar('2026-11-06', { '2026-11-02': 'asistida', '2026-11-04': 'faltada' });
+
+    const riesgo = screen.getByText('Si faltas hoy').closest('section') as HTMLElement;
+    expect(within(riesgo).getByText(/Pierdes/)).toBeTruthy();
+    expect(within(riesgo).getByText(/Cada clase pasa a/)).toBeTruthy();
+    expect(within(riesgo).queryByText(/Tu racha/)).toBeNull();
+  });
+
   it('toca: Fui hoy marca asistida', async () => {
     const { onCambiarEstado } = montar('2026-11-09');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Fui hoy' }));
