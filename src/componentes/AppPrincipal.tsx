@@ -1,4 +1,4 @@
-import { analizarMembresia, type EstadoClase } from '../logica';
+import { analizarMembresia, efectoDeMarcar, type EstadoClase } from '../logica';
 import type { DocumentoApp } from '../datos/documento';
 import type { ResultadoImportacionApp } from '../estado/ProveedorDatos';
 import { useHoy } from '../estado/useHoy';
@@ -37,6 +37,23 @@ export default function AppPrincipal({
   const [seccion, navegar] = useSeccion();
   const resumen = analizarMembresia(documento.membresia, documento.estadosClases, { hoy });
 
+  // Desde Calendario o la lista no hay celebración: los logros que se desbloquean
+  // al marcar una clase como asistida se dan por vistos y quedan en la pestaña Logros.
+  const cambiarEstadoSilencioso = (fecha: string, estado: EstadoClase) => {
+    const nuevos =
+      estado === 'asistida'
+        ? efectoDeMarcar(
+            documento.membresia,
+            documento.estadosClases,
+            fecha,
+            hoy,
+            documento.logrosVistos,
+          ).logrosNuevos
+        : [];
+    onCambiarEstado(fecha, estado);
+    if (nuevos.length > 0) onLogrosVistos(nuevos.map((logro) => logro.id));
+  };
+
   return (
     <div className="shell">
       <main className="pantalla">
@@ -69,7 +86,7 @@ export default function AppPrincipal({
             documento={documento}
             clases={resumen.clases}
             hoy={hoy}
-            onCambiarEstado={onCambiarEstado}
+            onCambiarEstado={cambiarEstadoSilencioso}
           />
         )}
 

@@ -51,4 +51,23 @@ describe('AppPrincipal', () => {
     const nav = screen.getByRole('navigation', { name: 'Secciones de la aplicación' });
     expect(nav.querySelectorAll('button')).toHaveLength(5);
   });
+
+  it('un logro desbloqueado desde Calendario se da por visto y no reaparece al marcar Hoy', async () => {
+    const usuario = userEvent.setup();
+    render(<App />);
+
+    await usuario.click(screen.getByRole('button', { name: 'Calendario' }));
+    await usuario.click(document.querySelector('[data-fecha="2026-11-02"]') as HTMLElement);
+
+    const guardado = () => JSON.parse(localStorage.getItem(CLAVE_ALMACENAMIENTO) as string);
+    expect(guardado().estadosClases['2026-11-02']).toBe('asistida');
+    expect(guardado().logrosVistos).toContain('primer-paso');
+
+    await usuario.click(screen.getByRole('button', { name: 'Hoy' }));
+    await usuario.click(screen.getByRole('button', { name: 'Fui hoy' }));
+
+    expect(screen.getByRole('heading', { name: '¡Hecho!' })).toBeTruthy();
+    expect(screen.queryByText('Logro desbloqueado')).toBeNull();
+    expect(guardado().logrosVistos).toContain('primer-paso');
+  });
 });

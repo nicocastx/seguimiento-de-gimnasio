@@ -33,6 +33,10 @@ export default function Celebracion({ efecto, fecha, variante, onDeshacer, onCer
     return () => clearTimeout(temporizador);
   }, [completa, onCerrar, efecto, fecha]);
 
+  const racha = useConteo(efecto.rachaDespues, 700, efecto.rachaAntes);
+  const sube = efecto.rachaDespues > efecto.rachaAntes;
+  const delta = efecto.rachaDespues - efecto.rachaAntes;
+  const textoSube = delta === 1 ? '+1 clase seguida' : `+${delta} clases seguidas`;
   const record =
     efecto.nuevoRecord || efecto.faltanParaRecord === 0
       ? '¡Nuevo récord!'
@@ -48,12 +52,22 @@ export default function Celebracion({ efecto, fecha, variante, onDeshacer, onCer
       <Titulo id="titulo-celebracion" className="titulo-pantalla">
         ¡Hecho!
       </Titulo>
-      <div className="celebracion-racha">
-        <Icono nombre="llama" />
-        <span>{efecto.rachaDespues}</span>
-      </div>
-      <p className="celebracion-sube">+1 clase seguida</p>
-      <p className="celebracion-record">{record}</p>
+      {sube ? (
+        <>
+          <div className="celebracion-racha">
+            <Icono nombre="llama" />
+            <span>{Math.round(racha)}</span>
+          </div>
+          <p className="celebracion-sube">{textoSube}</p>
+          <p className="celebracion-record">{record}</p>
+        </>
+      ) : (
+        efecto.pendientesPasadas > 0 && (
+          <p className="celebracion-record">
+            {`Te quedan ${efecto.pendientesPasadas} por responder: tu racha se recalcula`}
+          </p>
+        )
+      )}
 
       {efecto.ganado !== null && (
         <div className="celebracion-ganancia">

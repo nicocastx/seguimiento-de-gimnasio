@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { nombreDiaSemana, type ClaseCalculada, type EstadoClase } from '../../logica';
 
 interface Props {
@@ -6,10 +7,30 @@ interface Props {
   onCambiarEstado(fecha: string, estado: EstadoClase): void;
 }
 
+const BLOQUEO_MS = 400;
+
 /** Pregunta por la clase pasada más antigua que quedó sin marcar. */
 export default function PreguntaOlvidada({ clases, onCambiarEstado }: Props) {
+  const [bloqueada, setBloqueada] = useState(false);
+  const bloqueo = useRef(false);
+  const temporizador = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(temporizador.current), []);
+
   const [clase, ...resto] = clases;
   if (!clase) return null;
+
+  // Tras responder, la pregunta pasa a la clase siguiente: se bloquea un instante
+  // para que un doble toque no conteste también esa.
+  const responder = (estado: EstadoClase) => {
+    if (bloqueo.current) return;
+    bloqueo.current = true;
+    setBloqueada(true);
+    temporizador.current = setTimeout(() => {
+      bloqueo.current = false;
+      setBloqueada(false);
+    }, BLOQUEO_MS);
+    onCambiarEstado(clase.fecha, estado);
+  };
 
   const dia = Number(clase.fecha.slice(8));
   return (
@@ -21,14 +42,16 @@ export default function PreguntaOlvidada({ clases, onCambiarEstado }: Props) {
         <button
           type="button"
           className="olvidada-si"
-          onClick={() => onCambiarEstado(clase.fecha, 'asistida')}
+          disabled={bloqueada}
+          onClick={() => responder('asistida')}
         >
           Sí, fui
         </button>
         <button
           type="button"
           className="olvidada-no"
-          onClick={() => onCambiarEstado(clase.fecha, 'faltada')}
+          disabled={bloqueada}
+          onClick={() => responder('faltada')}
         >
           No fui
         </button>

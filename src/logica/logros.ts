@@ -154,7 +154,12 @@ export function evaluarLogros(
       actual: Math.min(maxSemanasPerfectasSeguidas(resumen, hoy), SEMANAS_MES_DE_HIERRO),
       meta: SEMANAS_MES_DE_HIERRO,
     },
-    'mitad-inversion': { actual: Math.min(Math.round(resumen.dineroAprovechado), mitad), meta: mitad },
+    'mitad-inversion': {
+      // Mismo criterio que el desbloqueo: solo llega a la meta si `aprovechado >= mitad`.
+      actual:
+        resumen.dineroAprovechado >= mitad ? mitad : Math.floor(resumen.dineroAprovechado),
+      meta: mitad,
+    },
     'membresia-completa': {
       actual: resumen.asistidas + resumen.faltadas,
       meta: resumen.totalClases,

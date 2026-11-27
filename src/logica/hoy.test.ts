@@ -67,6 +67,32 @@ describe('riesgoDeFaltar', () => {
   });
 });
 
+describe('riesgoDeFaltar con semanas de membresía', () => {
+  const MIERCOLES: ConfiguracionMembresia = {
+    precio: 160000,
+    fechaInicio: '2026-11-04',
+    meses: 4,
+    diasSemana: [1, 3, 5],
+  };
+
+  it('no pierde semana perfecta si la semana de membresía (4 al 10) ya tiene una falta', () => {
+    const estados: EstadosClases = { '2026-11-04': 'faltada' };
+    const resumen = analizarMembresia(MIERCOLES, estados, { hoy: '2026-11-09' });
+    expect(riesgoDeFaltar(resumen, MIERCOLES, '2026-11-09').pierdeSemanaPerfecta).toBe(false);
+  });
+
+  it('pierde semana perfecta si la semana de membresía sigue ganable', () => {
+    const estados: EstadosClases = { '2026-11-04': 'asistida', '2026-11-06': 'asistida' };
+    const resumen = analizarMembresia(MIERCOLES, estados, { hoy: '2026-11-09' });
+    expect(riesgoDeFaltar(resumen, MIERCOLES, '2026-11-09').pierdeSemanaPerfecta).toBe(true);
+  });
+
+  it('false si hoy no está en ninguna semana de membresía', () => {
+    const resumen = analizarMembresia(MIERCOLES, {}, { hoy: '2026-11-01' });
+    expect(riesgoDeFaltar(resumen, MIERCOLES, '2026-11-01').pierdeSemanaPerfecta).toBe(false);
+  });
+});
+
 describe('clasesSinMarcar', () => {
   it('lista las clases pasadas pendientes, sin la de hoy', () => {
     const fechas = clasesSinMarcar(resumenDe('2026-11-13'), '2026-11-13').map((c) => c.fecha);
@@ -104,6 +130,18 @@ describe('efectoDeMarcar', () => {
     expect(efecto.ganado).toBeCloseTo(3404.26, 2);
     expect(efecto.aprovechadoDespues).toBeCloseTo(10141.84, 1);
     expect(efecto.logrosNuevos).toEqual([]);
+  });
+
+  it('con varias olvidadas, la racha no sube y cuenta las que quedan por responder', () => {
+    const estados: EstadosClases = {
+      '2026-11-02': 'faltada',
+      '2026-11-04': 'asistida',
+      '2026-11-06': 'asistida',
+    };
+    const efecto = efectoDeMarcar(MEMBRESIA, estados, '2026-11-09', '2026-11-13', []);
+    expect(efecto.rachaAntes).toBe(0);
+    expect(efecto.rachaDespues).toBe(0);
+    expect(efecto.pendientesPasadas).toBe(1); // queda el miércoles 11
   });
 
   it('incluye primer-paso si no se había visto', () => {

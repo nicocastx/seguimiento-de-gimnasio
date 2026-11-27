@@ -67,6 +67,8 @@ export default function PantallaHoy({
     efecto: EfectoMarcado;
     fecha: string;
     variante: VarianteCelebracion;
+    /** Estado de la clase antes de marcarla, para poder deshacer. */
+    anterior: EstadoClase;
   } | null>(null);
   const cerrarCelebracion = useCallback(() => setCelebracion(null), []);
 
@@ -78,11 +80,12 @@ export default function PantallaHoy({
       hoy,
       documento.logrosVistos,
     );
+    const anterior = resumen.clases.find((clase) => clase.fecha === fecha)?.estado ?? 'pendiente';
     onCambiarEstado(fecha, 'asistida');
     if (efecto.logrosNuevos.length > 0) {
       onLogrosVistos(efecto.logrosNuevos.map((logro) => logro.id));
     }
-    setCelebracion({ efecto, fecha, variante });
+    setCelebracion({ efecto, fecha, variante, anterior });
   };
 
   const cambiarEstado = (fecha: string, estado: EstadoClase) => {
@@ -92,7 +95,7 @@ export default function PantallaHoy({
 
   const deshacer = () => {
     if (!celebracion) return;
-    onCambiarEstado(celebracion.fecha, 'pendiente');
+    onCambiarEstado(celebracion.fecha, celebracion.anterior);
     setCelebracion(null);
   };
 

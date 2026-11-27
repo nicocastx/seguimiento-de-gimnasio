@@ -86,3 +86,21 @@ describe('proximoLogro y logrosNuevos', () => {
     expect(logrosNuevos(logros, ['primer-paso']).map((l) => l.id)).toEqual(['volviste']);
   });
 });
+
+describe('mitad-inversion cerca de la meta', () => {
+  it('no marca 100% ni faltan $0 si el aprovechado está justo bajo la meta', () => {
+    const membresia: ConfiguracionMembresia = { ...MEMBRESIA, precio: 40 };
+    const fechas = analizarMembresia(membresia, {}, { hoy: '2026-12-01' }).clases;
+    const estados: EstadosClases = { [fechas[0].fecha]: 'faltada' };
+    fechas.slice(1, 24).forEach((c) => {
+      estados[c.fecha] = 'asistida';
+    });
+    const hoy = '2026-12-31';
+    const resumen = analizarMembresia(membresia, estados, { hoy });
+    expect(resumen.dineroAprovechado).toBeLessThan(20);
+    expect(resumen.dineroAprovechado).toBeGreaterThan(19.5);
+    const mitad = evaluarLogros(resumen, membresia, hoy).find((l) => l.id === 'mitad-inversion')!;
+    expect(mitad.desbloqueado).toBe(false);
+    expect(mitad.progreso!.actual).toBeLessThan(mitad.progreso!.meta);
+  });
+});

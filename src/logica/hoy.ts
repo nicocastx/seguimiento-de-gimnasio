@@ -1,6 +1,7 @@
 import { analizarMembresia, calcularCosto } from './membresia';
 import { evaluarLogros, logrosNuevos, type LogroEvaluado } from './logros';
 import { inicioDeSemana, sumarDias } from './fechas';
+import { semanasDeMembresia } from './progreso';
 import type {
   ClaseCalculada,
   ConfiguracionMembresia,
@@ -51,7 +52,7 @@ export interface RiesgoDeFaltar {
   rachaPerdida: number;
   /** Costo por clase si se falta a la clase en juego. */
   nuevoCosto: number | null;
-  /** `true` si faltar rompe una semana (lun–dom) que aún puede salir perfecta. */
+  /** `true` si faltar rompe una semana de membresía que aún puede salir perfecta. */
   pierdeSemanaPerfecta: boolean;
 }
 
@@ -64,14 +65,12 @@ export function riesgoDeFaltar(
   const { claseDeHoy, proximaClase } = estadoDeHoy(resumen, hoy);
   const enJuego = claseDeHoy?.estado === 'pendiente' ? claseDeHoy : proximaClase;
 
-  const inicio = inicioDeSemana(hoy);
-  const fin = sumarDias(inicio, 6);
-  const clasesDeLaSemana = resumen.clases.filter(
-    (clase) => clase.fecha >= inicio && clase.fecha <= fin,
-  );
+  // Semana de membresía (bloques de 7 días desde la fecha de inicio), como el logro y el gráfico.
+  const semana = semanasDeMembresia(resumen, hoy).find((s) => s.esActual);
   const pierdeSemanaPerfecta =
-    clasesDeLaSemana.length > 0 &&
-    clasesDeLaSemana.every(
+    !!semana &&
+    semana.clases.length > 0 &&
+    semana.clases.every(
       (clase) => clase.estado === 'asistida' || (clase.estado === 'pendiente' && clase.fecha >= hoy),
     );
 
@@ -130,6 +129,8 @@ export interface EfectoMarcado {
   ganado: number | null;
   aprovechadoDespues: number;
   logrosNuevos: LogroEvaluado[];
+  /** Clases pasadas que siguen sin marcar después de este cambio. */
+  pendientesPasadas: number;
 }
 
 /** Calcula el efecto de marcar `fecha` como asistida, sin modificar los estados. */
@@ -153,5 +154,6 @@ export function efectoDeMarcar(
     ganado: clase?.costoVigente ?? null,
     aprovechadoDespues: despues.dineroAprovechado,
     logrosNuevos: logrosNuevos(evaluarLogros(despues, membresia, hoy), vistos),
+    pendientesPasadas: clasesSinMarcar(despues, hoy).length,
   };
 }
