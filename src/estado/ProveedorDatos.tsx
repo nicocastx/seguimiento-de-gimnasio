@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { borrarDocumento, guardarDocumento, leerDocumento } from '../datos/almacenamiento';
 import { conEstadoClase, conLogrosVistos, crearDocumento, type DocumentoApp } from '../datos/documento';
 import { parsearDocumentoImportado } from '../datos/transferencia';
@@ -53,96 +53,109 @@ function leerEstadoInicial(): EstadoDatos {
 export function ProveedorDatos({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoDatos>(leerEstadoInicial);
   const [editando, setEditando] = useState(false);
+  // Último documento escrito: permite encadenar escrituras antes de re-renderizar.
+  const documentoRef = useRef<DocumentoApp | null>(estado.documento);
+
+  const publicar = useCallback((documento: DocumentoApp | null) => {
+    documentoRef.current = documento;
+    setEstado({ documento, aviso: null });
+  }, []);
+
+  const fallo = useCallback((mensaje: string) => {
+    setEstado((previo) => ({ ...previo, aviso: mensaje }));
+  }, []);
 
   const guardarConfiguracion = useCallback(
     (configuracion: ConfiguracionMembresia): boolean => {
-      const documento = crearDocumento(
-        configuracion,
-        estado.documento?.estadosClases,
-        estado.documento?.logrosVistos,
-      );
+      const actual = documentoRef.current;
+      const documento = crearDocumento(configuracion, actual?.estadosClases, actual?.logrosVistos);
 
       if (!guardarDocumento(documento)) {
-        setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
+        fallo(MENSAJE_GUARDADO);
         return false;
       }
 
-      setEstado({ documento, aviso: null });
+      publicar(documento);
       setEditando(false);
       return true;
     },
-    [estado.documento],
+    [publicar, fallo],
   );
 
   const actualizarEstadoClase = useCallback(
     (fecha: string, estadoClase: EstadoClase): boolean => {
-      if (!estado.documento) {
+      const actual = documentoRef.current;
+      if (!actual) {
         return false;
       }
 
-      const documento = conEstadoClase(estado.documento, fecha, estadoClase);
+      const documento = conEstadoClase(actual, fecha, estadoClase);
 
       if (!guardarDocumento(documento)) {
-        setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
+        fallo(MENSAJE_GUARDADO);
         return false;
       }
 
-      setEstado({ documento, aviso: null });
+      publicar(documento);
       return true;
     },
-    [estado.documento],
+    [publicar, fallo],
   );
 
   const marcarLogrosVistos = useCallback(
     (ids: readonly string[]): boolean => {
-      if (!estado.documento) {
+      const actual = documentoRef.current;
+      if (!actual) {
         return false;
       }
 
-      const documento = conLogrosVistos(estado.documento, ids);
+      const documento = conLogrosVistos(actual, ids);
 
-      if (documento === estado.documento) {
+      if (documento === actual) {
         return true;
       }
 
       if (!guardarDocumento(documento)) {
-        setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
+        fallo(MENSAJE_GUARDADO);
         return false;
       }
 
-      setEstado({ documento, aviso: null });
+      publicar(documento);
       return true;
     },
-    [estado.documento],
+    [publicar, fallo],
   );
 
-  const importarDocumento = useCallback((contenido: string): ResultadoImportacionApp => {
-    const resultado = parsearDocumentoImportado(contenido);
+  const importarDocumento = useCallback(
+    (contenido: string): ResultadoImportacionApp => {
+      const resultado = parsearDocumentoImportado(contenido);
 
-    if (resultado.estado === 'invalido') {
-      return 'invalido';
-    }
+      if (resultado.estado === 'invalido') {
+        return 'invalido';
+      }
 
-    if (!guardarDocumento(resultado.documento)) {
-      setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
-      return 'error';
-    }
+      if (!guardarDocumento(resultado.documento)) {
+        fallo(MENSAJE_GUARDADO);
+        return 'error';
+      }
 
-    setEstado({ documento: resultado.documento, aviso: null });
-    setEditando(false);
-    return 'ok';
-  }, []);
+      publicar(resultado.documento);
+      setEditando(false);
+      return 'ok';
+    },
+    [publicar, fallo],
+  );
 
   const reiniciarMembresia = useCallback((): boolean => {
     if (!borrarDocumento()) {
-      setEstado((previo) => ({ ...previo, aviso: MENSAJE_BORRADO }));
+      fallo(MENSAJE_BORRADO);
       return false;
     }
 
-    setEstado({ documento: null, aviso: null });
+    publicar(null);
     setEditando(false);
     return true;
-  }, []);
+  }, [publicar, fallo]);
 
   const valor = useMemo<ValorDatos>(
     () => ({

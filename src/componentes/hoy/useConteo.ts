@@ -9,9 +9,9 @@ export function usaMovimientoReducido(): boolean {
     : false;
 }
 
-/** Anima de 0 hacia `destino`; con movimiento reducido devuelve `destino` directo. */
-export function useConteo(destino: number, duracionMs = 700): number {
-  const [valor, setValor] = useState(() => (usaMovimientoReducido() ? destino : 0));
+/** Anima de `origen` (0 por defecto) hacia `destino`; con movimiento reducido devuelve `destino` directo. */
+export function useConteo(destino: number, duracionMs = 700, origen = 0): number {
+  const [valor, setValor] = useState(() => (usaMovimientoReducido() ? destino : origen));
 
   useEffect(() => {
     if (usaMovimientoReducido()) {
@@ -23,12 +23,12 @@ export function useConteo(destino: number, duracionMs = 700): number {
     const paso = (ahora: number) => {
       inicio ??= ahora;
       const avance = Math.min((ahora - inicio) / duracionMs, 1);
-      setValor(destino * (1 - (1 - avance) ** 3));
+      setValor(origen + (destino - origen) * (1 - (1 - avance) ** 3));
       if (avance < 1) cuadro = requestAnimationFrame(paso);
     };
     cuadro = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(cuadro);
-  }, [destino, duracionMs]);
+  }, [destino, duracionMs, origen]);
 
   return valor;
 }

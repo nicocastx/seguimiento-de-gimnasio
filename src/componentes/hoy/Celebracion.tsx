@@ -19,10 +19,10 @@ interface Props {
 const DURACION_CORTA_MS = 4000;
 
 /** Premio al marcar una clase: racha, plata ganada y logros nuevos. */
-export default function Celebracion({ efecto, variante, onDeshacer, onCerrar }: Props) {
+export default function Celebracion({ efecto, fecha, variante, onDeshacer, onCerrar }: Props) {
   const completa = variante === 'completa';
   const Titulo = completa ? 'h1' : 'h2';
-  const total = useConteo(efecto.aprovechadoDespues);
+  const total = useConteo(efecto.aprovechadoDespues, 700, efecto.aprovechadoDespues - (efecto.ganado ?? 0));
 
   useEffect(() => {
     if (completa) {
@@ -31,7 +31,7 @@ export default function Celebracion({ efecto, variante, onDeshacer, onCerrar }: 
     }
     const temporizador = setTimeout(onCerrar, DURACION_CORTA_MS);
     return () => clearTimeout(temporizador);
-  }, [completa, onCerrar]);
+  }, [completa, onCerrar, efecto, fecha]);
 
   const record =
     efecto.nuevoRecord || efecto.faltanParaRecord === 0
