@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { borrarDocumento, guardarDocumento, leerDocumento } from '../datos/almacenamiento';
-import { conEstadoClase, crearDocumento, type DocumentoApp } from '../datos/documento';
+import { conEstadoClase, conLogrosVistos, crearDocumento, type DocumentoApp } from '../datos/documento';
 import { parsearDocumentoImportado } from '../datos/transferencia';
 import type { ConfiguracionMembresia, EstadoClase } from '../logica';
 
@@ -25,6 +25,8 @@ export interface ValorDatos extends EstadoDatos {
   guardarConfiguracion(configuracion: ConfiguracionMembresia): boolean;
   /** Actualiza el estado de una clase y lo persiste de inmediato. */
   actualizarEstadoClase(fecha: string, estado: EstadoClase): boolean;
+  /** Registra logros ya celebrados y los persiste. */
+  marcarLogrosVistos(ids: readonly string[]): boolean;
   /**
    * Reemplaza los datos por los de un respaldo. Con un archivo inválido no
    * cambia nada y devuelve `'invalido'`.
@@ -54,7 +56,11 @@ export function ProveedorDatos({ children }: { children: ReactNode }) {
 
   const guardarConfiguracion = useCallback(
     (configuracion: ConfiguracionMembresia): boolean => {
-      const documento = crearDocumento(configuracion, estado.documento?.estadosClases);
+      const documento = crearDocumento(
+        configuracion,
+        estado.documento?.estadosClases,
+        estado.documento?.logrosVistos,
+      );
 
       if (!guardarDocumento(documento)) {
         setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
@@ -75,6 +81,29 @@ export function ProveedorDatos({ children }: { children: ReactNode }) {
       }
 
       const documento = conEstadoClase(estado.documento, fecha, estadoClase);
+
+      if (!guardarDocumento(documento)) {
+        setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
+        return false;
+      }
+
+      setEstado({ documento, aviso: null });
+      return true;
+    },
+    [estado.documento],
+  );
+
+  const marcarLogrosVistos = useCallback(
+    (ids: readonly string[]): boolean => {
+      if (!estado.documento) {
+        return false;
+      }
+
+      const documento = conLogrosVistos(estado.documento, ids);
+
+      if (documento === estado.documento) {
+        return true;
+      }
 
       if (!guardarDocumento(documento)) {
         setEstado((previo) => ({ ...previo, aviso: MENSAJE_GUARDADO }));
@@ -123,10 +152,11 @@ export function ProveedorDatos({ children }: { children: ReactNode }) {
       cancelarEdicion: () => setEditando(false),
       guardarConfiguracion,
       actualizarEstadoClase,
+      marcarLogrosVistos,
       importarDocumento,
       reiniciarMembresia,
     }),
-    [estado, editando, guardarConfiguracion, actualizarEstadoClase, importarDocumento, reiniciarMembresia],
+    [estado, editando, guardarConfiguracion, actualizarEstadoClase, marcarLogrosVistos, importarDocumento, reiniciarMembresia],
   );
 
   return <DatosContexto.Provider value={valor}>{children}</DatosContexto.Provider>;

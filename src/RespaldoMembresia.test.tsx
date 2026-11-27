@@ -7,7 +7,7 @@ import { CLAVE_ALMACENAMIENTO, type DocumentoApp } from './datos/documento';
 import { NOMBRE_ARCHIVO_RESPALDO } from './datos/transferencia';
 
 const DOCUMENTO_BASE: DocumentoApp = {
-  version: 1,
+  version: 2,
   membresia: {
     precio: 160000,
     fechaInicio: '2026-11-02',
@@ -15,10 +15,11 @@ const DOCUMENTO_BASE: DocumentoApp = {
     diasSemana: [1, 3, 5],
   },
   estadosClases: { '2026-11-02': 'asistida' },
+  logrosVistos: [],
 };
 
 const DOCUMENTO_IMPORTADO: DocumentoApp = {
-  version: 1,
+  version: 2,
   membresia: {
     precio: 50000,
     fechaInicio: '2026-11-02',
@@ -26,6 +27,7 @@ const DOCUMENTO_IMPORTADO: DocumentoApp = {
     diasSemana: [1, 3],
   },
   estadosClases: { '2026-11-02': 'faltada' },
+  logrosVistos: [],
 };
 
 function sembrar(documento: DocumentoApp) {
@@ -100,6 +102,31 @@ describe('importar respaldo', () => {
     expect(document.querySelector('.destacado-valor')?.textContent).toBe('$7.143');
   });
 
+  it('importa un respaldo v1 y lo guarda como v2 con los logros ya desbloqueados como vistos', async () => {
+    sembrar(DOCUMENTO_BASE);
+    const usuario = userEvent.setup();
+    render(<App />);
+
+    const v1 = {
+      version: 1,
+      membresia: DOCUMENTO_BASE.membresia,
+      estadosClases: {
+        '2026-11-02': 'asistida',
+        '2026-11-04': 'asistida',
+        '2026-11-06': 'asistida',
+        '2026-11-09': 'asistida',
+        '2026-11-11': 'asistida',
+      },
+    };
+    await usuario.upload(screen.getByLabelText('Importar archivo'), archivoJson(JSON.stringify(v1)));
+
+    expect(await screen.findByText('Datos importados correctamente')).toBeTruthy();
+    const guardado = leerGuardado();
+    expect(guardado?.version).toBe(2);
+    expect(guardado?.logrosVistos).toContain('primer-paso');
+    expect(guardado?.logrosVistos).toContain('racha-5');
+  });
+
   it('muestra "Archivo inválido" y no cambia nada con un archivo incorrecto', async () => {
     sembrar(DOCUMENTO_BASE);
     const usuario = userEvent.setup();
@@ -107,7 +134,7 @@ describe('importar respaldo', () => {
 
     await usuario.upload(
       screen.getByLabelText('Importar archivo'),
-      archivoJson(JSON.stringify({ ...DOCUMENTO_IMPORTADO, version: 2 })),
+      archivoJson(JSON.stringify({ ...DOCUMENTO_IMPORTADO, version: 3 })),
     );
 
     expect(await screen.findByText('Archivo inválido')).toBeTruthy();

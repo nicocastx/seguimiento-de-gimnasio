@@ -192,7 +192,7 @@ describe('calendario integrado en la app', () => {
       meses: 2,
       diasSemana: [0, 1, 2, 3, 4, 5, 6],
     };
-    sembrar({ version: 1, membresia, estadosClases: {} });
+    sembrar({ version: 2, membresia, estadosClases: {}, logrosVistos: [] });
 
     const usuario = userEvent.setup();
     render(<App />);
@@ -232,7 +232,7 @@ describe('calendario integrado en la app', () => {
       meses: 2,
       diasSemana: [0, 1, 2, 3, 4, 5, 6],
     };
-    sembrar({ version: 1, membresia, estadosClases: {} });
+    sembrar({ version: 2, membresia, estadosClases: {}, logrosVistos: [] });
     render(<App />);
 
     const celdaHoy = celda(hoy);

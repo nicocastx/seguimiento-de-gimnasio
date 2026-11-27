@@ -8,7 +8,7 @@ import {
 } from './transferencia';
 
 const DOCUMENTO: DocumentoApp = {
-  version: 1,
+  version: 2,
   membresia: {
     precio: 160000,
     fechaInicio: '2026-11-02',
@@ -16,6 +16,7 @@ const DOCUMENTO: DocumentoApp = {
     diasSemana: [1, 3, 5],
   },
   estadosClases: { '2026-11-02': 'asistida', '2026-11-04': 'faltada' },
+  logrosVistos: [],
 };
 
 describe('respaldo: exportación', () => {
@@ -38,10 +39,19 @@ describe('respaldo: exportación', () => {
 });
 
 describe('respaldo: importación', () => {
-  it('acepta un documento versión 1 con estructura correcta', () => {
+  it('acepta un documento versión 2 con estructura correcta', () => {
     const resultado = parsearDocumentoImportado(JSON.stringify(DOCUMENTO));
 
     expect(resultado).toEqual({ estado: 'valido', documento: DOCUMENTO });
+  });
+
+  it('acepta un respaldo v1 y lo migra a v2', () => {
+    const { logrosVistos: _omitido, ...resto } = DOCUMENTO;
+    const resultado = parsearDocumentoImportado(JSON.stringify({ ...resto, version: 1 }));
+
+    expect(resultado.estado).toBe('valido');
+    expect(resultado.estado === 'valido' && resultado.documento.version).toBe(2);
+    expect(resultado.estado === 'valido' && Array.isArray(resultado.documento.logrosVistos)).toBe(true);
   });
 
   it('rechaza JSON corrupto sin lanzar', () => {
@@ -49,7 +59,7 @@ describe('respaldo: importación', () => {
   });
 
   it('rechaza versiones desconocidas y estructuras incorrectas', () => {
-    expect(parsearDocumentoImportado(JSON.stringify({ ...DOCUMENTO, version: 2 }))).toEqual({
+    expect(parsearDocumentoImportado(JSON.stringify({ ...DOCUMENTO, version: 3 }))).toEqual({
       estado: 'invalido',
     });
     expect(

@@ -40,7 +40,7 @@ function ejemplo160000(): ConfiguracionMembresia {
 function documentoDe8Clases(): DocumentoApp {
   const inicio = sumarDias(hoyISO(), -28);
   return {
-    version: 1,
+    version: 2,
     membresia: {
       precio: 80000,
       fechaInicio: inicio,
@@ -48,6 +48,7 @@ function documentoDe8Clases(): DocumentoApp {
       diasSemana: [diaDeSemana(inicio)],
     },
     estadosClases: {},
+    logrosVistos: [],
   };
 }
 
@@ -61,7 +62,7 @@ afterEach(() => {
 
 describe('panel motivador', () => {
   it('muestra el ejemplo sin faltas: costo mínimo, sin cambios y vas perfecto', () => {
-    sembrar({ version: 1, membresia: ejemplo160000(), estadosClases: {} });
+    sembrar({ version: 2, membresia: ejemplo160000(), estadosClases: {}, logrosVistos: [] });
 
     render(<App />);
 
@@ -84,9 +85,10 @@ describe('panel motivador', () => {
     const membresia = ejemplo160000();
     const primeraClase = generarFechasClases(membresia)[0];
     sembrar({
-      version: 1,
+      version: 2,
       membresia,
       estadosClases: { [primeraClase]: 'faltada' },
+      logrosVistos: [],
     });
 
     render(<App />);
@@ -156,7 +158,7 @@ describe('panel motivador', () => {
     expect(fechas).toHaveLength(4);
 
     sembrar({
-      version: 1,
+      version: 2,
       membresia,
       estadosClases: {
         [fechas[0]]: 'asistida',
@@ -164,6 +166,7 @@ describe('panel motivador', () => {
         [fechas[2]]: 'faltada',
         [fechas[3]]: 'asistida',
       },
+      logrosVistos: [],
     });
 
     render(<App />);

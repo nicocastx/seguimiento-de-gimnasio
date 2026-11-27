@@ -78,7 +78,7 @@ describe('formulario de configuración', () => {
     expect(screen.getByText(/Costo por clase:/).textContent).toBe('Costo por clase: $3.333');
   });
 
-  it('guarda el documento versión 1 y muestra el panel al recargar', async () => {
+  it('guarda el documento versión 2 y muestra el panel al recargar', async () => {
     const usuario = userEvent.setup();
     const { unmount } = render(<App />);
 
@@ -88,7 +88,7 @@ describe('formulario de configuración', () => {
     expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
 
     const guardado = leerGuardado();
-    expect(guardado.version).toBe(1);
+    expect(guardado.version).toBe(2);
     expect(guardado.membresia).toEqual({
       precio: 160000,
       fechaInicio: '2026-11-02',
@@ -96,6 +96,7 @@ describe('formulario de configuración', () => {
       diasSemana: [1, 3, 5],
     });
     expect(guardado.estadosClases).toEqual({});
+    expect(guardado.logrosVistos).toEqual([]);
     expect(localStorage.length).toBe(1);
 
     unmount();
@@ -174,7 +175,7 @@ describe('editar membresía', () => {
     await usuario.click(screen.getByRole('button', { name: 'Guardar' }));
 
     const guardado = leerGuardado();
-    expect(guardado.version).toBe(1);
+    expect(guardado.version).toBe(2);
     expect(guardado.membresia.precio).toBe(200000);
     expect(guardado.estadosClases).toEqual({ '2026-11-02': 'asistida' });
     expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
@@ -182,7 +183,7 @@ describe('editar membresía', () => {
 
   it('cancelar la edición conserva los datos originales', async () => {
     const documento: DocumentoApp = {
-      version: 1,
+      version: 2,
       membresia: {
         precio: 160000,
         fechaInicio: '2026-11-02',
@@ -190,6 +191,7 @@ describe('editar membresía', () => {
         diasSemana: [1, 3, 5],
       },
       estadosClases: { '2026-11-02': 'asistida' },
+      logrosVistos: [],
     };
     localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(documento));
 

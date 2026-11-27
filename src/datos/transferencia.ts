@@ -1,4 +1,4 @@
-import { esDocumentoValido, type DocumentoApp } from './documento';
+import { migrarDocumento, type DocumentoApp } from './documento';
 
 /** Nombre del archivo que se descarga al exportar el respaldo. */
 export const NOMBRE_ARCHIVO_RESPALDO = 'seguimiento-gimnasio.json';
@@ -15,7 +15,7 @@ export type ResultadoImportacion =
 
 /**
  * Arma el respaldo con el mismo documento que vive en `localStorage`
- * (versión 1, membresía y estados de clases), formateado para ser legible.
+ * (versión 2: membresía, estados de clases y logros vistos), formateado para ser legible.
  */
 export function generarRespaldo(documento: DocumentoApp): Descarga {
   return {
@@ -26,14 +26,13 @@ export function generarRespaldo(documento: DocumentoApp): Descarga {
 
 /**
  * Valida el contenido de un archivo `.json` antes de importarlo. Un archivo
- * corrupto, con otra versión o con estructura incorrecta se rechaza.
+ * corrupto, con una versión desconocida (se aceptan v1 y v2, migrando a v2) o con estructura incorrecta se rechaza.
  */
 export function parsearDocumentoImportado(contenido: string): ResultadoImportacion {
   try {
     const valor: unknown = JSON.parse(contenido);
-    return esDocumentoValido(valor)
-      ? { estado: 'valido', documento: valor }
-      : { estado: 'invalido' };
+    const documento = migrarDocumento(valor);
+    return documento ? { estado: 'valido', documento } : { estado: 'invalido' };
   } catch {
     return { estado: 'invalido' };
   }

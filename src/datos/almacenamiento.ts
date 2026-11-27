@@ -1,4 +1,4 @@
-import { CLAVE_ALMACENAMIENTO, esDocumentoValido, type DocumentoApp } from './documento';
+import { CLAVE_ALMACENAMIENTO, migrarDocumento, type DocumentoApp } from './documento';
 
 /** Lo mínimo que necesitamos de `localStorage`; permite inyectar uno falso en pruebas. */
 export interface Almacen {
@@ -43,9 +43,8 @@ export function leerDocumento(almacen: Almacen | null = obtenerAlmacen()): Resul
 
   try {
     const valor: unknown = JSON.parse(crudo);
-    return esDocumentoValido(valor)
-      ? { estado: 'valido', documento: valor }
-      : { estado: 'invalido' };
+    const documento = migrarDocumento(valor);
+    return documento ? { estado: 'valido', documento } : { estado: 'invalido' };
   } catch {
     return { estado: 'invalido' };
   }

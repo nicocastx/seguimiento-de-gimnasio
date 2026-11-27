@@ -22,9 +22,10 @@ const MEMBRESIA: ConfiguracionMembresia = {
 };
 
 const DOCUMENTO: DocumentoApp = {
-  version: 1,
+  version: 2,
   membresia: MEMBRESIA,
   estadosClases: { '2026-11-02': 'asistida', '2026-11-04': 'faltada' },
+  logrosVistos: [],
 };
 
 class AlmacenFalso implements Almacen {
@@ -44,14 +45,16 @@ class AlmacenFalso implements Almacen {
 }
 
 describe('validación del documento guardado', () => {
-  it('acepta un documento versión 1 completo', () => {
+  it('acepta un documento versión 2 completo', () => {
     expect(esDocumentoValido(DOCUMENTO)).toBe(true);
   });
 
   it('rechaza versiones desconocidas y estructuras inválidas', () => {
     expect(esDocumentoValido(null)).toBe(false);
     expect(esDocumentoValido([])).toBe(false);
-    expect(esDocumentoValido({ ...DOCUMENTO, version: 2 })).toBe(false);
+    expect(esDocumentoValido({ ...DOCUMENTO, version: 1 })).toBe(false);
+    expect(esDocumentoValido({ ...DOCUMENTO, version: 3 })).toBe(false);
+    expect(esDocumentoValido({ ...DOCUMENTO, logrosVistos: 'x' })).toBe(false);
     expect(esDocumentoValido({ ...DOCUMENTO, version: '1' })).toBe(false);
     expect(esDocumentoValido({ ...DOCUMENTO, membresia: null })).toBe(false);
     expect(
@@ -86,7 +89,7 @@ describe('validación del documento guardado', () => {
 });
 
 describe('crearDocumento', () => {
-  it('crea un documento versión 1 con el mapa de estados', () => {
+  it('crea un documento versión 2 con el mapa de estados', () => {
     const documento = crearDocumento(MEMBRESIA, DOCUMENTO.estadosClases);
 
     expect(documento.version).toBe(VERSION_DOCUMENTO);
@@ -125,7 +128,7 @@ describe('lectura y guardado en localStorage', () => {
 
     const crudo = almacen.getItem(CLAVE_ALMACENAMIENTO);
     expect(crudo).not.toBeNull();
-    expect(JSON.parse(crudo ?? '{}')).toMatchObject({ version: 1 });
+    expect(JSON.parse(crudo ?? '{}')).toMatchObject({ version: 2 });
 
     expect(leerDocumento(almacen)).toEqual({ estado: 'valido', documento: DOCUMENTO });
   });
@@ -135,6 +138,16 @@ describe('lectura y guardado en localStorage', () => {
     almacen.setItem(CLAVE_ALMACENAMIENTO, '{esto no es json');
 
     expect(leerDocumento(almacen)).toEqual({ estado: 'invalido' });
+  });
+
+  it('migra un documento v1 guardado a v2', () => {
+    const almacen = new AlmacenFalso();
+    const { logrosVistos: _omitido, ...resto } = DOCUMENTO;
+    almacen.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify({ ...resto, version: 1 }));
+
+    const lectura = leerDocumento(almacen);
+    expect(lectura.estado).toBe('valido');
+    expect(lectura.estado === 'valido' && lectura.documento.version).toBe(2);
   });
 
   it('informa "invalido" con una versión desconocida', () => {

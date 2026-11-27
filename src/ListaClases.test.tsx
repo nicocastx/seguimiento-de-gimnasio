@@ -23,7 +23,7 @@ function crearDocumento(): DocumentoApp {
   const fechaInicio = sumarDias(hoy, -28);
 
   return {
-    version: 1,
+    version: 2,
     membresia: {
       precio: 80000,
       fechaInicio,
@@ -31,6 +31,7 @@ function crearDocumento(): DocumentoApp {
       diasSemana: [diaDeSemana(fechaInicio)],
     },
     estadosClases: {},
+    logrosVistos: [],
   };
 }
 

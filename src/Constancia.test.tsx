@@ -55,7 +55,7 @@ describe('constancia: racha y meta semanal', () => {
     const estados = estadosDe(fechas.filter((fecha) => fecha < inicioSemana), 'asistida');
     const resumen = analizarMembresia(membresia, estados);
 
-    sembrar({ version: 1, membresia, estadosClases: estados });
+    sembrar({ version: 2, membresia, estadosClases: estados, logrosVistos: [] });
     render(<App />);
 
     expect(resumen.rachaActual).toBeGreaterThan(0);
@@ -81,7 +81,7 @@ describe('constancia: racha y meta semanal', () => {
     );
     const resumen = analizarMembresia(membresia, estados);
 
-    sembrar({ version: 1, membresia, estadosClases: estados });
+    sembrar({ version: 2, membresia, estadosClases: estados, logrosVistos: [] });
     render(<App />);
 
     expect(resumen.progresoSemanal.asistidas).toBe(resumen.progresoSemanal.programadas);
@@ -98,7 +98,7 @@ describe('constancia: racha y meta semanal', () => {
       diasSemana: [1, 3, 5],
     };
 
-    sembrar({ version: 1, membresia, estadosClases: {} });
+    sembrar({ version: 2, membresia, estadosClases: {}, logrosVistos: [] });
     render(<App />);
 
     expect(within(tarjeta('Meta semanal')).getByText('Sin clases programadas esta semana')).toBeTruthy();
