@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { analizarMembresia } from './membresia';
+import { clasesSinMarcar, estadoDeHoy, riesgoDeFaltar, tiraSemana } from './hoy';
+import type { ConfiguracionMembresia, EstadosClases } from './tipos';
+
+const MEMBRESIA: ConfiguracionMembresia = {
+  precio: 160000,
+  fechaInicio: '2026-11-02',
+  meses: 4,
+  diasSemana: [1, 3, 5],
+};
+const ESTADOS: EstadosClases = {
+  '2026-11-02': 'asistida',
+  '2026-11-04': 'faltada',
+  '2026-11-06': 'asistida',
+};
+const resumenDe = (hoy: string, estados: EstadosClases = ESTADOS) =>
+  analizarMembresia(MEMBRESIA, estados, { hoy });
+
+describe('estadoDeHoy', () => {
+  it('toca cuando hoy hay clase sin marcar', () => {
+    const estado = estadoDeHoy(resumenDe('2026-11-09'), '2026-11-09');
+    expect(estado.situacion).toBe('toca');
+    expect(estado.claseDeHoy?.fecha).toBe('2026-11-09');
+  });
+
+  it('descanso cuando hoy no hay clase, con la próxima clase', () => {
+    const estado = estadoDeHoy(resumenDe('2026-11-10'), '2026-11-10');
+    expect(estado.situacion).toBe('descanso');
+    expect(estado.claseDeHoy).toBeNull();
+    expect(estado.proximaClase?.fecha).toBe('2026-11-11');
+  });
+
+  it('refleja asistida y faltada de la clase de hoy', () => {
+    const asistida = { ...ESTADOS, '2026-11-09': 'asistida' as const };
+    expect(estadoDeHoy(resumenDe('2026-11-09', asistida), '2026-11-09').situacion).toBe('asistida');
+    const faltada = { ...ESTADOS, '2026-11-09': 'faltada' as const };
+    expect(estadoDeHoy(resumenDe('2026-11-09', faltada), '2026-11-09').situacion).toBe('faltada');
+  });
+
+  it('antesDeEmpezar antes del inicio', () => {
+    const estado = estadoDeHoy(resumenDe('2026-11-01'), '2026-11-01');
+    expect(estado.situacion).toBe('antesDeEmpezar');
+    expect(estado.proximaClase?.fecha).toBe('2026-11-02');
+  });
+
+  it('terminada después del fin', () => {
+    const estado = estadoDeHoy(resumenDe('2027-03-01'), '2027-03-01');
+    expect(estado.situacion).toBe('terminada');
+    expect(estado.proximaClase).toBeNull();
+  });
+});
+
+describe('riesgoDeFaltar', () => {
+  it('calcula plata, racha y nuevo costo si se falta hoy', () => {
+    const riesgo = riesgoDeFaltar(resumenDe('2026-11-09'), MEMBRESIA, '2026-11-09');
+    expect(riesgo.plata).toBeCloseTo(160000 / 47, 2);
+    expect(riesgo.rachaPerdida).toBe(1);
+    expect(riesgo.nuevoCosto).toBeCloseTo(160000 / 46, 2);
+    expect(riesgo.pierdeSemanaPerfecta).toBe(true);
+  });
+
+  it('no pierde semana perfecta si ya hay una falta en la semana', () => {
+    const estados = { ...ESTADOS, '2026-11-09': 'faltada' as const };
+    const riesgo = riesgoDeFaltar(resumenDe('2026-11-11', estados), MEMBRESIA, '2026-11-11');
+    expect(riesgo.pierdeSemanaPerfecta).toBe(false);
+  });
+});
+
+describe('clasesSinMarcar', () => {
+  it('lista las clases pasadas pendientes, sin la de hoy', () => {
+    const fechas = clasesSinMarcar(resumenDe('2026-11-13'), '2026-11-13').map((c) => c.fecha);
+    expect(fechas).toEqual(['2026-11-09', '2026-11-11']);
+  });
+
+  it('vacío si no hay clases pasadas sin marcar', () => {
+    expect(clasesSinMarcar(resumenDe('2026-11-09'), '2026-11-09')).toEqual([]);
+  });
+});
+
+describe('tiraSemana', () => {
+  it('arma lunes a domingo con el tipo de cada día', () => {
+    const tira = tiraSemana(resumenDe('2026-11-04', { '2026-11-02': 'asistida' }), '2026-11-04');
+    expect(tira.map((d) => d.letra)).toEqual(['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+    expect(tira.map((d) => d.tipo)).toEqual([
+      'asistida', 'descanso', 'hoy', 'descanso', 'clase', 'descanso', 'descanso',
+    ]);
+  });
+
+  it('muestra el estado si la clase de hoy ya está marcada', () => {
+    const tira = tiraSemana(resumenDe('2026-11-04'), '2026-11-04');
+    expect(tira[2].tipo).toBe('faltada');
+  });
+});
