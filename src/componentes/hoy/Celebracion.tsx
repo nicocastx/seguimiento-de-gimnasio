@@ -64,7 +64,7 @@ export default function Celebracion({ efecto, fecha, variante, onDeshacer, onCer
       ) : (
         efecto.pendientesPasadas > 0 && (
           <p className="celebracion-record">
-            {`Te quedan ${efecto.pendientesPasadas} por responder: tu racha se recalcula`}
+            {`${efecto.pendientesPasadas === 1 ? 'Te queda' : 'Te quedan'} ${efecto.pendientesPasadas} por responder: tu racha se recalcula`}
           </p>
         )
       )}

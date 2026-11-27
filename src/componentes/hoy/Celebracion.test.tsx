@@ -135,14 +135,14 @@ describe('Celebración', () => {
     });
     expect(onCambiarEstado).toHaveBeenCalledWith('2026-11-04', 'asistida');
     // Queda el 6 sin marcar: la racha no sube todavía.
-    expect(screen.getByText('Te quedan 1 por responder: tu racha se recalcula')).toBeTruthy();
+    expect(screen.getByText('Te queda 1 por responder: tu racha se recalcula')).toBeTruthy();
     expect(screen.queryByTestId('confeti')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Hoy toca entrenar' })).toBeTruthy();
 
     act(() => {
       vi.advanceTimersByTime(4000);
     });
-    expect(screen.queryByText('Te quedan 1 por responder: tu racha se recalcula')).toBeNull();
+    expect(screen.queryByText('Te queda 1 por responder: tu racha se recalcula')).toBeNull();
   });
 
   it('con clases olvidadas pendientes no promete +1 ni récord y avisa lo que queda por responder', () => {
@@ -157,7 +157,7 @@ describe('Celebración', () => {
     act(() => {
       screen.getByRole('button', { name: 'Sí, fui' }).click();
     });
-    expect(screen.getByText('Te quedan 1 por responder: tu racha se recalcula')).toBeTruthy();
+    expect(screen.getByText('Te queda 1 por responder: tu racha se recalcula')).toBeTruthy();
     expect(screen.queryByText('+1 clase seguida')).toBeNull();
     expect(screen.queryByText(/más y superas tu mejor racha/)).toBeNull();
     expect(screen.getByText('Aprovechaste hoy')).toBeTruthy();
