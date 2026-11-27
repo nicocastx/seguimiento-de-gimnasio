@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import '@fontsource/big-shoulders-display/latin-700';
 import '@fontsource/big-shoulders-display/latin-800';
 import '@fontsource/big-shoulders-display/latin-900';
 import '@fontsource/figtree/latin-400.css';
