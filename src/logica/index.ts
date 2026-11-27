@@ -7,3 +7,4 @@ export * from './panel';
 export * from './validacion';
 export * from './hoy';
 export * from './progreso';
+export * from './logros';
