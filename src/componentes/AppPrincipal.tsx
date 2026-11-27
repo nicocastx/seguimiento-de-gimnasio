@@ -12,6 +12,7 @@ import { useSeccion } from '../estado/useSeccion';
 import CalendarioMensual from './CalendarioMensual';
 import ListaClases from './ListaClases';
 import PantallaHoy from './hoy/PantallaHoy';
+import PantallaProgreso from './progreso/PantallaProgreso';
 import Navegacion from './Navegacion';
 import RespaldoMembresia from './RespaldoMembresia';
 
@@ -66,11 +67,7 @@ export default function AppPrincipal({
         )}
 
         {seccion === 'progreso' && (
-          <section aria-labelledby="titulo-progreso">
-            <h1 id="titulo-progreso" className="titulo-pantalla">
-              Tu progreso
-            </h1>
-          </section>
+          <PantallaProgreso documento={documento} resumen={resumen} hoy={hoy} />
         )}
 
         {seccion === 'logros' && (
