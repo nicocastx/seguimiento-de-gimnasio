@@ -1,6 +1,12 @@
-import { calcularCosto } from './membresia';
+import { analizarMembresia, calcularCosto } from './membresia';
+import { evaluarLogros, logrosNuevos, type LogroEvaluado } from './logros';
 import { inicioDeSemana, sumarDias } from './fechas';
-import type { ClaseCalculada, ConfiguracionMembresia, ResumenMembresia } from './tipos';
+import type {
+  ClaseCalculada,
+  ConfiguracionMembresia,
+  EstadosClases,
+  ResumenMembresia,
+} from './tipos';
 
 /** Qué pasa hoy respecto a la membresía. */
 export type SituacionHoy =
@@ -110,4 +116,42 @@ export function tiraSemana(resumen: ResumenMembresia, hoy: string): DiaTira[] {
     }
     return { fecha, letra, tipo };
   });
+}
+
+/** Lo que cambia al marcar una clase como asistida. */
+export interface EfectoMarcado {
+  rachaAntes: number;
+  rachaDespues: number;
+  mejorRachaAntes: number;
+  nuevoRecord: boolean;
+  /** Clases que faltan para superar la mejor racha (0 si ya es récord). */
+  faltanParaRecord: number;
+  /** Costo de la clase marcada; `null` si no tiene costo. */
+  ganado: number | null;
+  aprovechadoDespues: number;
+  logrosNuevos: LogroEvaluado[];
+}
+
+/** Calcula el efecto de marcar `fecha` como asistida, sin modificar los estados. */
+export function efectoDeMarcar(
+  membresia: ConfiguracionMembresia,
+  estados: EstadosClases,
+  fecha: string,
+  hoy: string,
+  vistos: readonly string[],
+): EfectoMarcado {
+  const antes = analizarMembresia(membresia, estados, { hoy });
+  const despues = analizarMembresia(membresia, { ...estados, [fecha]: 'asistida' }, { hoy });
+  const clase = despues.clases.find((c) => c.fecha === fecha);
+
+  return {
+    rachaAntes: antes.rachaActual,
+    rachaDespues: despues.rachaActual,
+    mejorRachaAntes: antes.mejorRacha,
+    nuevoRecord: despues.rachaActual > antes.mejorRacha,
+    faltanParaRecord: Math.max(0, antes.mejorRacha - despues.rachaActual + 1),
+    ganado: clase?.costoVigente ?? null,
+    aprovechadoDespues: despues.dineroAprovechado,
+    logrosNuevos: logrosNuevos(evaluarLogros(despues, membresia, hoy), vistos),
+  };
 }

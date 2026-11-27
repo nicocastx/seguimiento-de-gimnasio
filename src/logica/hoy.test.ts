@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analizarMembresia } from './membresia';
-import { clasesSinMarcar, estadoDeHoy, riesgoDeFaltar, tiraSemana } from './hoy';
+import { clasesSinMarcar, efectoDeMarcar, estadoDeHoy, riesgoDeFaltar, tiraSemana } from './hoy';
 import type { ConfiguracionMembresia, EstadosClases } from './tipos';
 
 const MEMBRESIA: ConfiguracionMembresia = {
@@ -90,5 +90,24 @@ describe('tiraSemana', () => {
   it('muestra el estado si la clase de hoy ya está marcada', () => {
     const tira = tiraSemana(resumenDe('2026-11-04'), '2026-11-04');
     expect(tira[2].tipo).toBe('faltada');
+  });
+});
+
+describe('efectoDeMarcar', () => {
+  it('calcula racha, récord y plata al marcar hoy', () => {
+    const efecto = efectoDeMarcar(MEMBRESIA, ESTADOS, '2026-11-09', '2026-11-09', ['primer-paso', 'volviste']);
+    expect(efecto.rachaAntes).toBe(1);
+    expect(efecto.rachaDespues).toBe(2);
+    expect(efecto.mejorRachaAntes).toBe(1);
+    expect(efecto.nuevoRecord).toBe(true);
+    expect(efecto.faltanParaRecord).toBe(0);
+    expect(efecto.ganado).toBeCloseTo(3404.26, 2);
+    expect(efecto.aprovechadoDespues).toBeCloseTo(10141.84, 1);
+    expect(efecto.logrosNuevos).toEqual([]);
+  });
+
+  it('incluye primer-paso si no se había visto', () => {
+    const efecto = efectoDeMarcar(MEMBRESIA, ESTADOS, '2026-11-09', '2026-11-09', []);
+    expect(efecto.logrosNuevos.map((l) => l.id)).toContain('primer-paso');
   });
 });

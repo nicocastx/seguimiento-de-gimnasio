@@ -1,5 +1,7 @@
+import { useCallback, useState } from 'react';
 import {
   clasesSinMarcar,
+  efectoDeMarcar,
   estadoDeHoy,
   formatearFechaLarga,
   formatearMoneda,
@@ -7,12 +9,14 @@ import {
   riesgoDeFaltar,
   tiraSemana,
   type ClaseCalculada,
+  type EfectoMarcado,
   type EstadoClase,
   type ResumenMembresia,
   type SituacionHoy,
 } from '../../logica';
 import type { DocumentoApp } from '../../datos/documento';
 import Icono from '../Icono';
+import Celebracion, { type VarianteCelebracion } from './Celebracion';
 import PreguntaOlvidada from './PreguntaOlvidada';
 import RiesgoFaltar from './RiesgoFaltar';
 import TiraSemana from './TiraSemana';
@@ -52,7 +56,58 @@ function ProximaClase({ clase }: { clase: ClaseCalculada | null }) {
 }
 
 /** Pantalla de inicio: qué toca hoy y qué está en juego. */
-export default function PantallaHoy({ documento, resumen, hoy, onCambiarEstado }: Props) {
+export default function PantallaHoy({
+  documento,
+  resumen,
+  hoy,
+  onCambiarEstado,
+  onLogrosVistos,
+}: Props) {
+  const [celebracion, setCelebracion] = useState<{
+    efecto: EfectoMarcado;
+    fecha: string;
+    variante: VarianteCelebracion;
+  } | null>(null);
+  const cerrarCelebracion = useCallback(() => setCelebracion(null), []);
+
+  const marcarAsistida = (fecha: string, variante: VarianteCelebracion) => {
+    const efecto = efectoDeMarcar(
+      documento.membresia,
+      documento.estadosClases,
+      fecha,
+      hoy,
+      documento.logrosVistos,
+    );
+    onCambiarEstado(fecha, 'asistida');
+    if (efecto.logrosNuevos.length > 0) {
+      onLogrosVistos(efecto.logrosNuevos.map((logro) => logro.id));
+    }
+    setCelebracion({ efecto, fecha, variante });
+  };
+
+  const cambiarEstado = (fecha: string, estado: EstadoClase) => {
+    if (estado === 'asistida') marcarAsistida(fecha, 'corta');
+    else onCambiarEstado(fecha, estado);
+  };
+
+  const deshacer = () => {
+    if (!celebracion) return;
+    onCambiarEstado(celebracion.fecha, 'pendiente');
+    setCelebracion(null);
+  };
+
+  const bloqueCelebracion = celebracion && (
+    <Celebracion
+      efecto={celebracion.efecto}
+      fecha={celebracion.fecha}
+      variante={celebracion.variante}
+      onDeshacer={deshacer}
+      onCerrar={cerrarCelebracion}
+    />
+  );
+
+  if (celebracion?.variante === 'completa') return bloqueCelebracion;
+
   const { situacion, claseDeHoy, proximaClase } = estadoDeHoy(resumen, hoy);
   const sinMarcar = clasesSinMarcar(resumen, hoy);
   const semana = resumen.progresoSemanal;
@@ -61,6 +116,7 @@ export default function PantallaHoy({ documento, resumen, hoy, onCambiarEstado }
 
   return (
     <section className="pantalla-hoy" aria-labelledby="titulo-hoy">
+      {bloqueCelebracion}
       <h1 id="titulo-hoy" className="titulo-pantalla">
         {TITULOS[situacion]}
       </h1>
@@ -86,7 +142,7 @@ export default function PantallaHoy({ documento, resumen, hoy, onCambiarEstado }
           <button
             type="button"
             className="boton-hoy"
-            onClick={() => onCambiarEstado(claseDeHoy.fecha, 'asistida')}
+            onClick={() => marcarAsistida(claseDeHoy.fecha, 'completa')}
           >
             <Icono nombre="check" />
             Fui hoy
@@ -115,7 +171,7 @@ export default function PantallaHoy({ documento, resumen, hoy, onCambiarEstado }
           <button
             type="button"
             className="boton-hoy-secundario"
-            onClick={() => onCambiarEstado(claseDeHoy.fecha, 'asistida')}
+            onClick={() => marcarAsistida(claseDeHoy.fecha, 'completa')}
           >
             Sí, fui
           </button>
@@ -132,7 +188,7 @@ export default function PantallaHoy({ documento, resumen, hoy, onCambiarEstado }
         <p className="hoy-texto">{`Asististe a ${resumen.asistidas} de ${resumen.totalClases} clases`}</p>
       )}
 
-      <PreguntaOlvidada clases={sinMarcar} onCambiarEstado={onCambiarEstado} />
+      <PreguntaOlvidada clases={sinMarcar} onCambiarEstado={cambiarEstado} />
     </section>
   );
 }
