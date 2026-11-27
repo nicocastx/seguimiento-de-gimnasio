@@ -28,6 +28,11 @@ const ESTADOS_INICIALES: EstadosClases = {
   '2026-11-05': 'faltada',
 };
 
+/** Filas de la lista de clases que muestran el estado dado. */
+function filasCon(estado: string): HTMLElement[] {
+  return screen.getAllByRole('listitem').filter((fila) => fila.textContent?.includes(estado));
+}
+
 function celda(fecha: string): HTMLElement {
   return document.querySelector(`[data-fecha="${fecha}"]`) as HTMLElement;
 }
@@ -63,6 +68,7 @@ function sembrar(documento: DocumentoApp) {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = '#calendario';
 });
 
 afterEach(() => {
@@ -184,7 +190,7 @@ describe('calendario mensual', () => {
 });
 
 describe('calendario integrado en la app', () => {
-  it('guarda el estado al pulsar un día y el panel se actualiza', async () => {
+  it('guarda el estado al pulsar un día y la lista se actualiza', async () => {
     const inicio = sumarDias(hoyISO(), -14);
     const membresia: ConfiguracionMembresia = {
       precio: 80000,
@@ -206,22 +212,22 @@ describe('calendario integrado en la app', () => {
 
     const fecha = botones[0].getAttribute('data-fecha') as string;
     expect(fecha <= hoyISO()).toBe(true);
-    expect(screen.getByText('Clases asistidas').nextElementSibling?.textContent).toBe('0');
+    expect(filasCon('Asistida')).toHaveLength(0);
 
     const documentoGuardado = () =>
       JSON.parse(localStorage.getItem(CLAVE_ALMACENAMIENTO) as string) as DocumentoApp;
 
     await usuario.click(celda(fecha));
     expect(documentoGuardado().estadosClases[fecha]).toBe('asistida');
-    expect(screen.getByText('Clases asistidas').nextElementSibling?.textContent).toBe('1');
+    expect(filasCon('Asistida')).toHaveLength(1);
 
     await usuario.click(celda(fecha));
     expect(documentoGuardado().estadosClases[fecha]).toBe('faltada');
-    expect(screen.getByText('Clases faltadas').nextElementSibling?.textContent).toBe('1');
+    expect(filasCon('Faltada')).toHaveLength(1);
 
     await usuario.click(celda(fecha));
     expect(documentoGuardado().estadosClases[fecha]).toBeUndefined();
-    expect(screen.getByText('Clases asistidas').nextElementSibling?.textContent).toBe('0');
+    expect(filasCon('Asistida')).toHaveLength(0);
   });
 
   it('marca el día de hoy del calendario con borde resaltado', () => {

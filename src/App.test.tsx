@@ -31,6 +31,7 @@ function leerGuardado(): DocumentoApp {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = '';
 });
 
 afterEach(() => {
@@ -85,7 +86,7 @@ describe('formulario de configuración', () => {
     await completarFormulario(usuario);
     await usuario.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hoy' })).toBeTruthy();
 
     const guardado = leerGuardado();
     expect(guardado.version).toBe(2);
@@ -102,7 +103,7 @@ describe('formulario de configuración', () => {
     unmount();
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hoy' })).toBeTruthy();
     expect(screen.queryByLabelText('Precio total')).toBeNull();
   });
 });
@@ -161,6 +162,7 @@ describe('editar membresía', () => {
     const usuario = userEvent.setup();
     render(<App />);
 
+    await usuario.click(screen.getByRole('button', { name: 'Ajustes' }));
     await usuario.click(screen.getByRole('button', { name: 'Editar membresía' }));
 
     expect(screen.getByRole('heading', { name: 'Editar membresía' })).toBeTruthy();
@@ -178,7 +180,7 @@ describe('editar membresía', () => {
     expect(guardado.version).toBe(2);
     expect(guardado.membresia.precio).toBe(200000);
     expect(guardado.estadosClases).toEqual({ '2026-11-02': 'asistida' });
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeTruthy();
   });
 
   it('cancelar la edición conserva los datos originales', async () => {
@@ -198,13 +200,14 @@ describe('editar membresía', () => {
     const usuario = userEvent.setup();
     render(<App />);
 
+    await usuario.click(screen.getByRole('button', { name: 'Ajustes' }));
     await usuario.click(screen.getByRole('button', { name: 'Editar membresía' }));
     const precio = screen.getByLabelText('Precio total');
     await usuario.clear(precio);
     await usuario.type(precio, '999999');
     await usuario.click(screen.getByRole('button', { name: 'Cancelar' }));
 
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeTruthy();
     expect(leerGuardado()).toEqual(documento);
   });
 });

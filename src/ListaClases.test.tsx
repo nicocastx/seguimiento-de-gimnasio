@@ -53,6 +53,7 @@ function filas() {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = '#calendario';
 });
 
 afterEach(() => {

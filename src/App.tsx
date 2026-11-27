@@ -1,5 +1,5 @@
 import FormularioMembresia from './componentes/FormularioMembresia';
-import PanelMembresia from './componentes/PanelMembresia';
+import AppPrincipal from './componentes/AppPrincipal';
 import { ProveedorDatos, useDatos } from './estado/ProveedorDatos';
 
 function Contenido() {
@@ -13,6 +13,7 @@ function Contenido() {
     actualizarEstadoClase,
     importarDocumento,
     reiniciarMembresia,
+    marcarLogrosVistos,
   } = useDatos();
 
   if (!documento || editando) {
@@ -28,13 +29,16 @@ function Contenido() {
   }
 
   return (
-    <PanelMembresia
+    <AppPrincipal
       documento={documento}
       aviso={aviso}
       onEditar={iniciarEdicion}
       onCambiarEstado={actualizarEstadoClase}
       onImportar={importarDocumento}
       onReiniciar={reiniciarMembresia}
+      onLogrosVistos={(ids) => {
+        marcarLogrosVistos(ids);
+      }}
     />
   );
 }

@@ -1,13 +1,26 @@
 :root {
   color-scheme: dark;
-  --fondo: #0b1220;
-  --fondo-tarjeta: rgba(18, 28, 46, 0.85);
-  --borde: rgba(148, 163, 184, 0.18);
-  --texto: #e8eef8;
-  --texto-suave: #9fb0c7;
-  --acento: #b8f35d;
-  --acento-suave: rgba(184, 243, 93, 0.12);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --canvas: oklch(0.165 0.012 65);
+  --surface: oklch(0.215 0.014 65);
+  --surface-2: oklch(0.255 0.016 65);
+  --line: oklch(0.32 0.016 65);
+  --ink: oklch(0.965 0.008 80);
+  --ink-2: oklch(0.77 0.018 75);
+  --ink-3: oklch(0.64 0.02 70);
+  --ember: oklch(0.76 0.175 55);
+  --ember-ink: oklch(0.2 0.04 50);
+  --gain: oklch(0.83 0.15 150);
+  --loss: oklch(0.7 0.19 20);
+  --loss-surface: oklch(0.23 0.045 20);
+  /* Alias de los componentes anteriores a la nueva paleta. */
+  --fondo: var(--canvas);
+  --fondo-tarjeta: var(--surface);
+  --borde: var(--line);
+  --texto: var(--ink);
+  --texto-suave: var(--ink-2);
+  --acento: var(--ember);
+  --acento-suave: oklch(0.76 0.175 55 / 0.14);
+  font-family: 'Figtree', system-ui, sans-serif;
   line-height: 1.5;
 }
 
@@ -18,11 +31,45 @@
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--texto);
-  background:
-    radial-gradient(circle at 15% 0%, rgba(184, 243, 93, 0.14), transparent 45%),
-    radial-gradient(circle at 85% 100%, rgba(56, 189, 248, 0.12), transparent 45%),
-    var(--fondo);
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: 'Figtree', system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--ember);
+  color: var(--ember-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--ember);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+.titulo-pantalla {
+  margin: 0 0 16px;
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.shell {
+  min-height: 100vh;
+}
+
+.pantalla {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 24px 16px calc(88px + env(safe-area-inset-bottom));
 }
 
 .app {
@@ -190,42 +237,40 @@ body {
 }
 
 .navegacion {
-  position: sticky;
-  top: 8px;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 18px;
-  padding: 6px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  background: rgba(8, 14, 25, 0.92);
-  backdrop-filter: blur(6px);
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
 }
 
 .navegacion-boton {
-  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 2px 0;
   border: 0;
-  border-radius: 999px;
   background: transparent;
-  color: var(--texto-suave);
+  color: var(--ink-3);
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
 }
 
-.navegacion-boton:hover {
-  color: var(--texto);
+.navegacion-boton .icono {
+  width: 22px;
+  height: 22px;
 }
 
 .navegacion-activa,
 .navegacion-boton[aria-current='page'] {
-  background: var(--acento);
-  color: #101a0a;
+  color: var(--ember);
 }
 
 .seccion-panel {
@@ -844,12 +889,6 @@ body {
     flex-direction: column;
   }
 
-  .navegacion {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 14px;
-  }
 
   .respaldo-acciones {
     flex-direction: row;

@@ -1,21 +1,20 @@
-export type SeccionApp = 'panel' | 'clases' | 'calendario' | 'configuracion';
+import type { SeccionApp } from '../estado/useSeccion';
+import Icono, { type NombreIcono } from './Icono';
 
 interface Props {
   activa: SeccionApp;
   onNavegar(seccion: SeccionApp): void;
 }
 
-const SECCIONES: { id: SeccionApp; etiqueta: string }[] = [
-  { id: 'panel', etiqueta: 'Panel' },
-  { id: 'clases', etiqueta: 'Clases' },
-  { id: 'calendario', etiqueta: 'Calendario' },
-  { id: 'configuracion', etiqueta: 'Configuración' },
+const SECCIONES: { id: SeccionApp; etiqueta: string; icono: NombreIcono }[] = [
+  { id: 'hoy', etiqueta: 'Hoy', icono: 'sol' },
+  { id: 'progreso', etiqueta: 'Progreso', icono: 'grafico' },
+  { id: 'logros', etiqueta: 'Logros', icono: 'medalla' },
+  { id: 'calendario', etiqueta: 'Calendario', icono: 'calendario' },
+  { id: 'ajustes', etiqueta: 'Ajustes', icono: 'ajustes' },
 ];
 
-/**
- * Navegación entre las secciones de la app (HU-07). Las secciones conviven en
- * la misma página; al elegir una se desplaza la vista hasta ella.
- */
+/** Barra de pestañas fija en la parte inferior. */
 export default function Navegacion({ activa, onNavegar }: Props) {
   return (
     <nav className="navegacion" aria-label="Secciones de la aplicación">
@@ -27,7 +26,8 @@ export default function Navegacion({ activa, onNavegar }: Props) {
           aria-current={activa === seccion.id ? 'page' : undefined}
           onClick={() => onNavegar(seccion.id)}
         >
-          {seccion.etiqueta}
+          <Icono nombre={seccion.icono} />
+          <span>{seccion.etiqueta}</span>
         </button>
       ))}
     </nav>

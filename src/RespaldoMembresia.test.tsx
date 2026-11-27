@@ -45,6 +45,7 @@ function archivoJson(contenido: string, nombre = 'respaldo.json'): File {
 
 beforeEach(() => {
   localStorage.clear();
+  window.location.hash = '#ajustes';
 });
 
 afterEach(() => {
@@ -98,8 +99,7 @@ describe('importar respaldo', () => {
 
     expect(await screen.findByText('Datos importados correctamente')).toBeTruthy();
     expect(leerGuardado()).toEqual(DOCUMENTO_IMPORTADO);
-    // El panel se recalcula: tras la falta, 50000 ÷ 7 clases = $7.143.
-    expect(document.querySelector('.destacado-valor')?.textContent).toBe('$7.143');
+    expect(screen.getByText('Precio pagado').nextElementSibling?.textContent).toBe('$50.000');
   });
 
   it('importa un respaldo v1 y lo guarda como v2 con los logros ya desbloqueados como vistos', async () => {
@@ -164,7 +164,7 @@ describe('reiniciar membresía', () => {
 
     expect(confirmar).toHaveBeenCalledWith('Se borrarán todos los datos. ¿Continuar?');
     expect(leerGuardado()).toEqual(DOCUMENTO_BASE);
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeTruthy();
   });
 
   it('borra los datos y vuelve al formulario al confirmar', async () => {
@@ -181,32 +181,33 @@ describe('reiniciar membresía', () => {
 });
 
 describe('navegación entre secciones', () => {
-  it('ofrece Panel, Clases, Calendario y Configuración y marca la sección activa', async () => {
+  it('ofrece Hoy, Progreso, Logros, Calendario y Ajustes y marca la sección activa', async () => {
+    window.location.hash = '';
     sembrar(DOCUMENTO_BASE);
     const usuario = userEvent.setup();
     render(<App />);
 
-    const panel = screen.getByRole('button', { name: 'Panel' });
-    const clases = screen.getByRole('button', { name: 'Clases' });
+    const hoy = screen.getByRole('button', { name: 'Hoy' });
+    const progreso = screen.getByRole('button', { name: 'Progreso' });
+    const logros = screen.getByRole('button', { name: 'Logros' });
     const calendario = screen.getByRole('button', { name: 'Calendario' });
-    const configuracion = screen.getByRole('button', { name: 'Configuración' });
+    const ajustes = screen.getByRole('button', { name: 'Ajustes' });
 
     expect(screen.getByRole('navigation', { name: 'Secciones de la aplicación' })).toBeTruthy();
-    expect(panel.getAttribute('aria-current')).toBe('page');
+    expect(hoy.getAttribute('aria-current')).toBe('page');
 
-    for (const id of ['panel', 'clases', 'calendario', 'configuracion']) {
-      expect(document.getElementById(id)).toBeTruthy();
-    }
+    await usuario.click(progreso);
+    expect(progreso.getAttribute('aria-current')).toBe('page');
+    expect(hoy.getAttribute('aria-current')).toBeNull();
 
-    await usuario.click(clases);
-    expect(clases.getAttribute('aria-current')).toBe('page');
-    expect(panel.getAttribute('aria-current')).toBeNull();
+    await usuario.click(logros);
+    expect(logros.getAttribute('aria-current')).toBe('page');
 
     await usuario.click(calendario);
     expect(calendario.getAttribute('aria-current')).toBe('page');
 
-    await usuario.click(configuracion);
-    expect(configuracion.getAttribute('aria-current')).toBe('page');
+    await usuario.click(ajustes);
+    expect(ajustes.getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('button', { name: 'Editar membresía' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Exportar' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Importar' })).toBeTruthy();
@@ -228,7 +229,6 @@ describe('persistencia tras importar', () => {
     unmount();
     render(<App />);
 
-    expect(document.querySelector('.destacado-valor')?.textContent).toBe('$7.143');
-    expect(screen.getByRole('heading', { name: 'Tu membresía' })).toBeTruthy();
+    expect(screen.getByText('Precio pagado').nextElementSibling?.textContent).toBe('$50.000');
   });
 });
