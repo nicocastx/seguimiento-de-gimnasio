@@ -1580,3 +1580,8 @@ textarea {
   font-size: 0.75rem;
   color: var(--ink-2);
 }
+.prog-col-hoy {
+  outline: 1.5px solid var(--ember);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

@@ -62,4 +62,30 @@ describe('PantallaProgreso', () => {
     montar('2026-10-20', {});
     expect(screen.getByText(/^Empieza el /)).toBeTruthy();
   });
+
+  it('asistencia es sobre clases jugadas, o guion sin registros', () => {
+    montar('2026-11-09');
+    expect(screen.getByText('Asistencia').previousElementSibling?.textContent).toBe('67%');
+    cleanup();
+    montar('2026-11-09', {});
+    expect(screen.getByText('Asistencia').previousElementSibling?.textContent).toBe('–');
+  });
+
+  it('membresía terminada con faltas sigue mostrando la subida', () => {
+    montar('2027-03-01', ESTADOS);
+    expect(screen.getByText('Subió 1 vez')).toBeTruthy();
+    expect(screen.getByText('$3.333 → $3.404')).toBeTruthy();
+    cleanup();
+    montar('2027-03-01', { '2026-11-02': 'faltada', '2026-11-04': 'faltada' });
+    expect(screen.getByText('Subió 2 veces')).toBeTruthy();
+  });
+
+  it('todas faltadas: sigue diciendo que subió, sin flecha', () => {
+    const estados: EstadosClases = {};
+    const resumen = analizarMembresia(MEMBRESIA, {}, { hoy: '2027-03-01' });
+    resumen.clases.forEach((c) => (estados[c.fecha] = 'faltada'));
+    montar('2027-03-01', estados);
+    expect(screen.getByText('Subió 48 veces')).toBeTruthy();
+    expect(screen.queryByText('Sin cambios, sigue así')).toBeNull();
+  });
 });

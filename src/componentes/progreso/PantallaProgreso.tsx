@@ -3,7 +3,6 @@ import {
   formatearFechaCorta,
   formatearMoneda,
   historialCosto,
-  porcentajeAsistencia,
   proyeccion,
   semanasDeMembresia,
   type ClaseCalculada,
@@ -102,7 +101,7 @@ export default function PantallaProgreso({ documento, resumen, hoy }: Props) {
               key={semana.numero}
               role="group"
               aria-label={`Semana ${semana.numero}: ${hechas} de ${semana.clases.length}`}
-              className="prog-col"
+              className={semana.esActual ? 'prog-col prog-col-hoy' : 'prog-col'}
             >
               {semana.clases.map((clase) => (
                 <i key={clase.fecha} className={claseCelda(clase, semana.esActual)} />
@@ -122,13 +121,19 @@ export default function PantallaProgreso({ documento, resumen, hoy }: Props) {
       </div>
 
       <h2 className="prog-sub">Precio por clase</h2>
-      {costo.subidas > 0 && costo.ultimaFalta && costo.inicial !== null && costo.actual !== null ? (
+      {costo.subidas > 0 && costo.ultimaFalta ? (
         <div className="prog-precio">
           <span>
             <strong>{costo.subidas === 1 ? 'Subió 1 vez' : `Subió ${costo.subidas} veces`}</strong>
             {`Por la falta del ${formatearFechaCorta(costo.ultimaFalta)}`}
           </span>
-          <span className="prog-num prog-precio-num">{`${formatearMoneda(costo.inicial)} → ${formatearMoneda(costo.actual)}`}</span>
+          {costo.inicial !== null && (
+            <span className="prog-num prog-precio-num">
+              {costo.actual !== null
+                ? `${formatearMoneda(costo.inicial)} → ${formatearMoneda(costo.actual)}`
+                : formatearMoneda(costo.inicial)}
+            </span>
+          )}
         </div>
       ) : (
         <p className="prog-proy">Sin cambios, sigue así</p>
@@ -144,7 +149,7 @@ export default function PantallaProgreso({ documento, resumen, hoy }: Props) {
           <small>Semanas perfectas</small>
         </div>
         <div>
-          <span className="prog-num">{`${Math.round(porcentajeAsistencia(resumen))}%`}</span>
+          <span className="prog-num">{proy.ritmo === null ? '–' : `${Math.round(proy.ritmo * 100)}%`}</span>
           <small>Asistencia</small>
         </div>
       </div>
