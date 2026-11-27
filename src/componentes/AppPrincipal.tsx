@@ -12,6 +12,7 @@ import { useSeccion } from '../estado/useSeccion';
 import CalendarioMensual from './CalendarioMensual';
 import ListaClases from './ListaClases';
 import PantallaHoy from './hoy/PantallaHoy';
+import PantallaLogros from './logros/PantallaLogros';
 import PantallaProgreso from './progreso/PantallaProgreso';
 import Navegacion from './Navegacion';
 import RespaldoMembresia from './RespaldoMembresia';
@@ -28,7 +29,7 @@ interface Props {
 
 /**
  * Shell de la app: muestra solo la pestaña activa y la barra inferior.
- * Hoy, Progreso y Logros son marcadores hasta que lleguen sus pantallas.
+ * Hoy, Progreso y Logros tienen su propia pantalla.
  */
 export default function AppPrincipal({
   documento,
@@ -71,11 +72,7 @@ export default function AppPrincipal({
         )}
 
         {seccion === 'logros' && (
-          <section aria-labelledby="titulo-logros">
-            <h1 id="titulo-logros" className="titulo-pantalla">
-              Logros
-            </h1>
-          </section>
+          <PantallaLogros documento={documento} resumen={resumen} hoy={hoy} />
         )}
 
         {seccion === 'calendario' && (
