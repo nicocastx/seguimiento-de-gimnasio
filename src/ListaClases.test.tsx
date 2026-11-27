@@ -68,7 +68,7 @@ describe('lista de clases', () => {
 
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Clases' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Todas las clases' })).toBeTruthy();
     const items = filas();
     expect(items).toHaveLength(8);
 

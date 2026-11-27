@@ -22,7 +22,7 @@ export default function Navegacion({ activa, onNavegar }: Props) {
         <button
           type="button"
           key={seccion.id}
-          className={`navegacion-boton${activa === seccion.id ? ' navegacion-activa' : ''}`}
+          className="navegacion-boton"
           aria-current={activa === seccion.id ? 'page' : undefined}
           onClick={() => onNavegar(seccion.id)}
         >

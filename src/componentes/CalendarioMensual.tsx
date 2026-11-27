@@ -72,18 +72,12 @@ export default function CalendarioMensual({ clases, membresia, hoy, onCambiarEst
   const cuadricula = crearCuadriculaMes(mesActual.anio, mesActual.mes);
 
   return (
-    <section id="calendario" className="seccion-calendario" aria-labelledby="titulo-calendario">
-      <h2 id="titulo-calendario">Calendario</h2>
-      <p className="intro">
-        Toca un día de clase de hoy o del pasado para alternar entre asistida, faltada y pendiente.
-        Las clases futuras todavía no se pueden marcar.
-      </p>
-
+    <section aria-label="Calendario mensual">
       <div className="calendario">
         <div className="calendario-cabecera">
           <button
             type="button"
-            className="boton boton-mini boton-secundario"
+            className="boton-mini"
             onClick={() => setIndice(desplazarIndiceMes(indiceVisible, -1, meses.length))}
             disabled={indiceVisible === 0}
             aria-label="Mes anterior"
@@ -95,7 +89,7 @@ export default function CalendarioMensual({ clases, membresia, hoy, onCambiarEst
           </p>
           <button
             type="button"
-            className="boton boton-mini boton-secundario"
+            className="boton-mini"
             onClick={() => setIndice(desplazarIndiceMes(indiceVisible, 1, meses.length))}
             disabled={indiceVisible === meses.length - 1}
             aria-label="Mes siguiente"

@@ -57,7 +57,7 @@ export default function ListaClases({ clases, onCambiarEstado }: Props) {
             <div className="clase-acciones">
               <button
                 type="button"
-                className="boton boton-mini"
+                className="boton-mini boton-mini-asisti"
                 onClick={() => onCambiarEstado(clase.fecha, 'asistida')}
                 disabled={clase.esFutura}
                 aria-pressed={clase.estado === 'asistida'}
@@ -66,7 +66,7 @@ export default function ListaClases({ clases, onCambiarEstado }: Props) {
               </button>
               <button
                 type="button"
-                className="boton boton-mini boton-falta"
+                className="boton-mini boton-mini-falta"
                 onClick={() => onCambiarEstado(clase.fecha, 'faltada')}
                 disabled={clase.esFutura}
                 aria-pressed={clase.estado === 'faltada'}
@@ -76,7 +76,7 @@ export default function ListaClases({ clases, onCambiarEstado }: Props) {
               {!clase.esFutura && clase.estado !== 'pendiente' && (
                 <button
                   type="button"
-                  className="boton boton-mini boton-secundario"
+                  className="boton-mini"
                   onClick={() => onCambiarEstado(clase.fecha, 'pendiente')}
                 >
                   Deshacer

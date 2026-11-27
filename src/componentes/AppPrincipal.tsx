@@ -1,21 +1,14 @@
-import {
-  DIAS_SEMANA_CORTOS,
-  analizarMembresia,
-  formatearFechaCorta,
-  formatearMoneda,
-  type EstadoClase,
-} from '../logica';
+import { analizarMembresia, type EstadoClase } from '../logica';
 import type { DocumentoApp } from '../datos/documento';
 import type { ResultadoImportacionApp } from '../estado/ProveedorDatos';
 import { useHoy } from '../estado/useHoy';
 import { useSeccion } from '../estado/useSeccion';
-import CalendarioMensual from './CalendarioMensual';
-import ListaClases from './ListaClases';
 import PantallaHoy from './hoy/PantallaHoy';
 import PantallaLogros from './logros/PantallaLogros';
 import PantallaProgreso from './progreso/PantallaProgreso';
 import Navegacion from './Navegacion';
-import RespaldoMembresia from './RespaldoMembresia';
+import PantallaAjustes from './PantallaAjustes';
+import PantallaCalendario from './PantallaCalendario';
 
 interface Props {
   documento: DocumentoApp;
@@ -29,7 +22,7 @@ interface Props {
 
 /**
  * Shell de la app: muestra solo la pestaña activa y la barra inferior.
- * Hoy, Progreso y Logros tienen su propia pantalla.
+ * Cada pestaña tiene su propia pantalla.
  */
 export default function AppPrincipal({
   documento,
@@ -43,10 +36,6 @@ export default function AppPrincipal({
   const hoy = useHoy();
   const [seccion, navegar] = useSeccion();
   const resumen = analizarMembresia(documento.membresia, documento.estadosClases, { hoy });
-
-  const diasTexto = documento.membresia.diasSemana
-    .map((dia) => DIAS_SEMANA_CORTOS[(dia + 6) % 7])
-    .join(' · ');
 
   return (
     <div className="shell">
@@ -76,76 +65,22 @@ export default function AppPrincipal({
         )}
 
         {seccion === 'calendario' && (
-          <section aria-labelledby="titulo-calendario" className="tarjeta">
-            <h1 id="titulo-calendario" className="titulo-pantalla">
-              Calendario
-            </h1>
-            <h2 id="titulo-clases">Clases</h2>
-            <p className="intro">
-              Marca tu asistencia de hoy o de días pasados. Las clases futuras todavía no se pueden
-              registrar.
-            </p>
-            <ListaClases clases={resumen.clases} onCambiarEstado={onCambiarEstado} />
-            <CalendarioMensual
-              key={`${documento.membresia.fechaInicio}-${documento.membresia.meses}-${documento.membresia.diasSemana.join(',')}`}
-              clases={resumen.clases}
-              membresia={documento.membresia}
-              hoy={hoy}
-              onCambiarEstado={onCambiarEstado}
-            />
-          </section>
+          <PantallaCalendario
+            documento={documento}
+            clases={resumen.clases}
+            hoy={hoy}
+            onCambiarEstado={onCambiarEstado}
+          />
         )}
 
         {seccion === 'ajustes' && (
-          <section
-            id="configuracion"
-            className="tarjeta seccion-configuracion"
-            aria-labelledby="titulo-configuracion"
-          >
-            <h1 id="titulo-configuracion" className="titulo-pantalla">
-              Ajustes
-            </h1>
-            <p className="intro">
-              Revisa los datos de tu membresía, descarga un respaldo o empieza de nuevo.
-            </p>
-
-            <dl className="datos configuracion-datos">
-              <div className="dato">
-                <dt>Precio pagado</dt>
-                <dd>{formatearMoneda(documento.membresia.precio)}</dd>
-              </div>
-              <div className="dato">
-                <dt>Duración</dt>
-                <dd>{`${documento.membresia.meses} ${
-                  documento.membresia.meses === 1 ? 'mes' : 'meses'
-                }`}</dd>
-              </div>
-              <div className="dato">
-                <dt>Días de la semana</dt>
-                <dd>{diasTexto}</dd>
-              </div>
-              <div className="dato">
-                <dt>Fecha de inicio</dt>
-                <dd>{formatearFechaCorta(resumen.fechaInicio)}</dd>
-              </div>
-              <div className="dato">
-                <dt>Fecha de fin</dt>
-                <dd>{formatearFechaCorta(resumen.fechaFin)}</dd>
-              </div>
-            </dl>
-
-            <div className="acciones">
-              <button type="button" className="boton boton-secundario" onClick={onEditar}>
-                Editar membresía
-              </button>
-            </div>
-
-            <RespaldoMembresia
-              documento={documento}
-              onImportar={onImportar}
-              onReiniciar={onReiniciar}
-            />
-          </section>
+          <PantallaAjustes
+            documento={documento}
+            resumen={resumen}
+            onEditar={onEditar}
+            onImportar={onImportar}
+            onReiniciar={onReiniciar}
+          />
         )}
       </main>
       <Navegacion activa={seccion} onNavegar={navegar} />

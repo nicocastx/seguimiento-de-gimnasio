@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import CalendarioMensual from './componentes/CalendarioMensual';
 import { CLAVE_ALMACENAMIENTO, type DocumentoApp } from './datos/documento';
@@ -244,5 +244,40 @@ describe('calendario integrado en la app', () => {
     const celdaHoy = celda(hoy);
     expect(celdaHoy).toBeTruthy();
     expect(celdaHoy.className).toContain('calendario-hoy');
+  });
+});
+
+describe('calendario y pestaña Hoy', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 9, 12));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('marcar hoy en Calendario actualiza la racha al volver a Hoy', async () => {
+    sembrar({
+      version: 2,
+      membresia: { precio: 160000, fechaInicio: '2026-11-02', meses: 1, diasSemana: [1, 3, 5] },
+      estadosClases: { '2026-11-02': 'asistida', '2026-11-04': 'asistida', '2026-11-06': 'asistida' },
+      logrosVistos: [],
+    });
+    const usuario = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Calendario' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Todas las clases' })).toBeTruthy();
+
+    await usuario.click(screen.getByRole('button', { name: 'Hoy' }));
+    expect(document.querySelector('.racha-numero')?.textContent).toBe('3');
+
+    await usuario.click(screen.getByRole('button', { name: 'Calendario' }));
+    await usuario.click(celda('2026-11-09'));
+    expect(celda('2026-11-09').className).toContain('calendario-dia-asistida');
+
+    await usuario.click(screen.getByRole('button', { name: 'Hoy' }));
+    expect(document.querySelector('.racha-numero')?.textContent).toBe('4');
   });
 });
