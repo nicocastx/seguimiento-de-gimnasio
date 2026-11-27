@@ -11,6 +11,7 @@ import { useHoy } from '../estado/useHoy';
 import { useSeccion } from '../estado/useSeccion';
 import CalendarioMensual from './CalendarioMensual';
 import ListaClases from './ListaClases';
+import PantallaHoy from './hoy/PantallaHoy';
 import Navegacion from './Navegacion';
 import RespaldoMembresia from './RespaldoMembresia';
 
@@ -35,6 +36,7 @@ export default function AppPrincipal({
   onCambiarEstado,
   onImportar,
   onReiniciar,
+  onLogrosVistos,
 }: Props) {
   const hoy = useHoy();
   const [seccion, navegar] = useSeccion();
@@ -54,11 +56,13 @@ export default function AppPrincipal({
         )}
 
         {seccion === 'hoy' && (
-          <section aria-labelledby="titulo-hoy">
-            <h1 id="titulo-hoy" className="titulo-pantalla">
-              Hoy
-            </h1>
-          </section>
+          <PantallaHoy
+            documento={documento}
+            resumen={resumen}
+            hoy={hoy}
+            onCambiarEstado={onCambiarEstado}
+            onLogrosVistos={onLogrosVistos}
+          />
         )}
 
         {seccion === 'progreso' && (

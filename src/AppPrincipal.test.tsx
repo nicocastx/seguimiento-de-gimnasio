@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { CLAVE_ALMACENAMIENTO, type DocumentoApp } from './datos/documento';
 
@@ -13,6 +13,8 @@ const documento: DocumentoApp = {
 };
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 10, 9, 12));
   localStorage.clear();
   localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(documento));
   window.location.hash = '';
@@ -20,6 +22,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe('AppPrincipal', () => {
@@ -27,7 +30,7 @@ describe('AppPrincipal', () => {
     render(<App />);
 
     expect(screen.getByRole('button', { name: 'Hoy' }).getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('heading', { level: 1, name: 'Hoy' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hoy toca entrenar' })).toBeTruthy();
   });
 
   it('al pulsar Progreso cambia el hash y la pestaña activa', async () => {

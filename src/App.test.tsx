@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { CLAVE_ALMACENAMIENTO, type DocumentoApp } from './datos/documento';
 import { hoyISO } from './logica';
@@ -30,12 +30,15 @@ function leerGuardado(): DocumentoApp {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 10, 9, 12));
   localStorage.clear();
   window.location.hash = '';
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe('formulario de configuración', () => {
@@ -86,7 +89,7 @@ describe('formulario de configuración', () => {
     await completarFormulario(usuario);
     await usuario.click(screen.getByRole('button', { name: 'Guardar' }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Hoy' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hoy toca entrenar' })).toBeTruthy();
 
     const guardado = leerGuardado();
     expect(guardado.version).toBe(2);
@@ -103,7 +106,7 @@ describe('formulario de configuración', () => {
     unmount();
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Hoy' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Hoy toca entrenar' })).toBeTruthy();
     expect(screen.queryByLabelText('Precio total')).toBeNull();
   });
 });

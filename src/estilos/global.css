@@ -911,3 +911,284 @@ textarea {
     font-size: 0.92rem;
   }
 }
+
+/* Pantalla Hoy */
+.hoy-fecha {
+  margin: -8px 0 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.racha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.racha-numero {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ember);
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 56px;
+  line-height: 0.85;
+}
+
+.racha-numero .icono {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2.2;
+}
+
+.racha p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+
+.racha p strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.racha p span {
+  display: block;
+}
+
+.hoy-texto,
+.hoy-perdida {
+  margin: 14px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.hoy-perdida b {
+  color: var(--loss);
+}
+
+.tira-semana {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tira-dia {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.tira-dia-hoy {
+  color: var(--ember);
+}
+
+.tira-marca {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  margin-top: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.tira-descanso {
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+
+.tira-asistida {
+  background: var(--gain);
+  color: var(--ember-ink);
+}
+
+.tira-asistida .icono {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+.tira-faltada {
+  background: var(--loss-surface);
+  border: 1px solid var(--loss);
+}
+
+.tira-hoy {
+  background: transparent;
+  border: 2px solid var(--ember);
+}
+
+.boton-hoy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin: 22px 0 0;
+  padding: 20px 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ember);
+  color: var(--ember-ink);
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow:
+    0 1px 0 oklch(0.85 0.12 70) inset,
+    0 10px 22px -8px oklch(0 0 0 / 0.7);
+  cursor: pointer;
+}
+
+.boton-hoy .icono {
+  width: 26px;
+  height: 26px;
+  stroke-width: 3;
+}
+
+.boton-hoy-secundario {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 13px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.riesgo {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--loss-surface);
+}
+
+.riesgo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--loss);
+}
+
+.riesgo-titulo .icono {
+  width: 17px;
+  height: 17px;
+}
+
+.riesgo-lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riesgo-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: oklch(0.86 0.04 25);
+}
+
+.riesgo-lista b {
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.olvidada {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--ember);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.olvidada strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.olvidada p {
+  margin: 2px 0 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.olvidada p.olvidada-mas {
+  margin-top: -8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.olvidada-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.olvidada-botones button {
+  padding: 11px 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.olvidada-si {
+  border: 0;
+  background: var(--gain);
+  color: var(--ember-ink);
+}
+
+.olvidada-no {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.proxima {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.proxima strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.proxima b {
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--ink);
+}
